@@ -23,6 +23,7 @@ func main() {
 	cors.CorsConfig(app)
 
 	routes.SetupAuthRoutes(app, conn.DB)
+	routes.SetupFinanceRoutes(app)
 
 	log.Printf("Server started on port: %s", port)
 
