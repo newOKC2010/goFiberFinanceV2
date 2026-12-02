@@ -8,23 +8,23 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// RateLimitByEmail - rate limit ตาม email (ใช้กับ request-otp)
-func RateLimitByEmail(maxRequests int, duration time.Duration) fiber.Handler {
+// RateLimitByCID - rate limit ตาม cid (ใช้กับ request-otp)
+func RateLimitByCID(maxRequests int, duration time.Duration) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		var body struct {
-			Email string `json:"email"`
+			CID string `json:"cid"`
 		}
-		if err := c.BodyParser(&body); err != nil || body.Email == "" {
-			return c.Status(400).JSON(fiber.Map{"success": false, "message": "ไม่พบ email"})
+		if err := c.BodyParser(&body); err != nil || body.CID == "" {
+			return c.Status(400).JSON(fiber.Map{"success": false, "message": "ไม่พบ cid"})
 		}
 
 		now := time.Now()
 
 		globalLock.Lock()
-		lim, exists := emailLimits[body.Email]
+		lim, exists := cidLimits[body.CID]
 		if !exists {
 			lim = &UserRateLimit{count: 0, resetTime: now.Add(duration)}
-			emailLimits[body.Email] = lim
+			cidLimits[body.CID] = lim
 		}
 		globalLock.Unlock()
 
@@ -36,7 +36,7 @@ func RateLimitByEmail(maxRequests int, duration time.Duration) fiber.Handler {
 			lim.resetTime = now.Add(duration)
 		}
 		if lim.count >= maxRequests {
-			log.Printf("Rate limit email: %s path=%s", body.Email, c.Path())
+			log.Printf("Rate limit cid: %s path=%s", body.CID, c.Path())
 			return c.Status(429).JSON(fiber.Map{
 				"success": false,
 				"message": fmt.Sprintf("เกินขีดจำกัด %d ครั้งต่อ %v", maxRequests, duration),

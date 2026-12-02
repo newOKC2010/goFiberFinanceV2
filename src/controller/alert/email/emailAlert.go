@@ -36,35 +36,3 @@ func SendOTPEmail(to, otpCode, fullName string) error {
 	return SendEmailSMTP(to, subject, body)
 }
 
-// SendRegisterOTPEmail — OTP สำหรับยืนยัน claim บัญชีที่ staff ลงทะเบียนให้
-func SendRegisterOTPEmail(to, otpCode, fullName string) error {
-	subject := "รหัส OTP สำหรับยืนยันการลงทะเบียน — ระบบดูเงินเดือนออนไลน์"
-	body := handlerEmailAlert.CreateOTPEmailHTML(otpCode, fullName,
-		"มีเจ้าหน้าที่ลงทะเบียนข้อมูลให้คุณแล้ว กรุณานำรหัส OTP นี้ไปยืนยันการลงทะเบียนภายในเวลาที่กำหนด")
-	return SendEmailSMTP(to, subject, body)
-}
-
-func SendUserRegisterAlert(to, fullName, role string) error {
-	subject := "แจ้งเตือน: มีผู้ใช้ลงทะเบียนใหม่"
-	body := handlerEmailAlert.CreateUserRegisterEmailHTML(fullName, role)
-	return SendEmailSMTP(to, subject, body)
-}
-
-// SendPayslipAlert แจ้งเตือนเมื่อสลิปเงินเดือนงวดใหม่พร้อมดู
-func SendPayslipAlert(to, fullName, period string) error {
-	subject := "สลิปเงินเดือนของคุณพร้อมแล้ว — ระบบดูเงินเดือนออนไลน์"
-	body := handlerEmailAlert.CreatePayslipEmailHTML(fullName, period)
-	return SendEmailSMTP(to, subject, body)
-}
-
-func SendStaffApprovedAlert(to, staffName string) error {
-	subject := "บัญชีของคุณได้รับการอนุมัติ — ระบบดูเงินเดือนออนไลน์"
-	body := handlerEmailAlert.CreateStaffApprovedEmailHTML(staffName)
-	return SendEmailSMTP(to, subject, body)
-}
-
-func SendStaffSuspendedAlert(to, staffName string) error {
-	subject := "บัญชีของคุณถูกระงับการใช้งาน — ระบบดูเงินเดือนออนไลน์"
-	body := handlerEmailAlert.CreateStaffSuspendedEmailHTML(staffName)
-	return SendEmailSMTP(to, subject, body)
-}

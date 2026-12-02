@@ -13,7 +13,7 @@ type UserRateLimit struct {
 
 var (
 	ipLimits   = make(map[string]*UserRateLimit)
-	emailLimits = make(map[string]*UserRateLimit)
+	cidLimits  = make(map[string]*UserRateLimit)
 	userLimits = make(map[string]*UserRateLimit)
 	globalLock sync.RWMutex
 )

@@ -6,6 +6,7 @@ import (
 	cors "finance/src/controller/cors"
 	conn "finance/src/database"
 	loadenv "finance/src/loadenv"
+	"finance/src/routes"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -21,9 +22,7 @@ func main() {
 	app := fiber.New()
 	cors.CorsConfig(app)
 
-	// routes.SetupAuthDMRoutes(app, conn.DB)
-	// routes.SetupRecordDMRoutes(app)
-	// routes.SetupDashboardDMRoutes(app)
+	routes.SetupAuthRoutes(app, conn.DB)
 
 	log.Printf("Server started on port: %s", port)
 

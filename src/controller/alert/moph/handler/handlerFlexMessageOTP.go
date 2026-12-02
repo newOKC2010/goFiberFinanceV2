@@ -5,14 +5,14 @@ import (
 	"time"
 
 	mophAlertUtils "finance/src/controller/alert/moph/utils"
-	alertShared "finance/src/controller/alert/shared"
+	authShared "finance/src/controller/auth/shared"
 	loadEnv "finance/src/loadenv"
 )
 
 func CreateOTPFlexMessage(otpCode, fullName string) mophAlertUtils.FlexMessage {
 	loc, _ := time.LoadLocation("Asia/Bangkok")
 	currentTime := time.Now().In(loc).Format("02/01/2006 15:04:05")
-	expiresText := alertShared.FormatExpiryText(alertShared.GetExpiresInSeconds(loadEnv.LoadOTPExpiresIn(), 300))
+	expiresText := authShared.FormatExpiryText(authShared.GetExpiresInSeconds(loadEnv.LoadOTPExpiresIn(), 300))
 	return mophAlertUtils.FlexMessage{
 		Type:    "flex",
 		AltText: "รหัส OTP สำหรับระบบดูเงินเดือน",

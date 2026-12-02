@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"time"
 
-	alertShared "finance/src/controller/alert/shared"
+	authShared "finance/src/controller/auth/shared"
 	loadEnv "finance/src/loadenv"
 )
 
 func CreateOTPEmailHTML(otpCode, fullName, purpose string) string {
 	loc, _ := time.LoadLocation("Asia/Bangkok")
 	currentTime := time.Now().In(loc).Format("02/01/2006 15:04:05")
-	expiresText := alertShared.FormatExpiryText(alertShared.GetExpiresInSeconds(loadEnv.LoadOTPExpiresIn(), 300))
+	expiresText := authShared.FormatExpiryText(authShared.GetExpiresInSeconds(loadEnv.LoadOTPExpiresIn(), 300))
 	return fmt.Sprintf(`
 <!DOCTYPE html>
 <html>

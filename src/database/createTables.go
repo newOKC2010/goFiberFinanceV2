@@ -27,7 +27,7 @@ func CreateTables(db *sql.DB) error {
 
 	CREATE TABLE IF NOT EXISTS tokens (
 		id SERIAL PRIMARY KEY,
-		users_id INTEGER NOT NULL,
+		users_id INTEGER NOT NULL UNIQUE,
 		token TEXT NOT NULL,
 		expires_at TIMESTAMP NOT NULL,
 		login_last TIMESTAMP DEFAULT CURRENT_TIMESTAMP
