@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'ghost' | 'pastel';
+  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'ghost' | 'pastel' | 'theme';
   size?: 'sm' | 'md' | 'lg' | 'icon';
   loading?: boolean;
   icon?: React.ReactNode | string;
@@ -30,7 +30,8 @@ export const Button = ({
     danger: 'bg-red-500 hover:bg-red-600 text-white focus:ring-red-500',
     warning: 'bg-orange-500 hover:bg-orange-600 text-white focus:ring-orange-500',
     ghost: 'bg-transparent hover:bg-gray-100 text-gray-700 focus:ring-gray-300',
-    pastel: 'bg-blue-200 hover:bg-blue-300 text-gray-700 focus:ring-blue-300 hover:shadow-xl'
+    pastel: 'bg-blue-200 hover:bg-blue-300 text-gray-700 focus:ring-blue-300 hover:shadow-xl',
+    theme: 'bg-green-300 hover:bg-green-400 text-green-900 focus:ring-green-300'
   };
 
   const sizes = {

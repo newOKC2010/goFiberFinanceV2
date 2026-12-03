@@ -8,9 +8,9 @@ export const USER_ROLES = {
 export type UserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
 
 export interface UserInfo {
-  id:    number;
-  email: string;
-  role:  UserRole;
+  id:   number;
+  cid:  string;
+  role: UserRole;
 }
 
 function parseTimeToSeconds(time: string): number {
@@ -25,7 +25,7 @@ function parseTimeToSeconds(time: string): number {
 // token ใน cookie (อ่านได้ proxy ด้วย)
 export class AuthToken {
   private static key = 'auth_token';
-  private static getMaxAge = () => parseTimeToSeconds(process.env.NEXT_PUBLIC_TOKEN_EXPIRE || '1d');
+  private static getMaxAge = () => parseTimeToSeconds(process.env.NEXT_PUBLIC_TOKEN_EXPIRE || '30m');
 
   static store = (token: string) => {
     document.cookie = `${this.key}=${token}; path=/; max-age=${this.getMaxAge()}`;
@@ -44,25 +44,31 @@ export class AuthToken {
   static removeToken = AuthToken.remove;
 }
 
-// role + email ใน localStorage (ไม่ต้องเรียก /status ซ้ำ)
+// role + cid ใน cookie (อ่านได้ทั้ง client และ server component)
 export class AuthUser {
-  private static KEY_ROLE  = 'finance_role';
-  private static KEY_EMAIL = 'finance_email';
+  private static KEY_ROLE = 'finance_role';
+  private static KEY_CID  = 'finance_cid';
+  private static KEY_NAME = 'finance_name';
 
-  static store = (role: string, email = '') => {
-    localStorage.setItem(AuthUser.KEY_ROLE,  role);
-    localStorage.setItem(AuthUser.KEY_EMAIL, email);
+  static store = (role: string, cid = '', name = '') => {
+    document.cookie = `${AuthUser.KEY_ROLE}=${role}; path=/; max-age=86400`;
+    document.cookie = `${AuthUser.KEY_CID}=${cid}; path=/; max-age=86400`;
+    document.cookie = `${AuthUser.KEY_NAME}=${encodeURIComponent(name)}; path=/; max-age=86400`;
   };
 
-  static getRole = (): UserRole | null =>
-    (localStorage.getItem(AuthUser.KEY_ROLE) as UserRole) || null;
+  private static read = (key: string) =>
+    document.cookie.split('; ').find(r => r.startsWith(`${key}=`))?.split('=')[1];
 
-  static getEmail = (): string =>
-    localStorage.getItem(AuthUser.KEY_EMAIL) || '';
+  static getRole = (): UserRole | null =>
+    (AuthUser.read(AuthUser.KEY_ROLE) as UserRole) || null;
+
+  static getCid  = (): string => AuthUser.read(AuthUser.KEY_CID)  || '';
+  static getName = (): string => decodeURIComponent(AuthUser.read(AuthUser.KEY_NAME) || '');
 
   static clear = () => {
-    localStorage.removeItem(AuthUser.KEY_ROLE);
-    localStorage.removeItem(AuthUser.KEY_EMAIL);
+    document.cookie = `${AuthUser.KEY_ROLE}=; path=/; max-age=0`;
+    document.cookie = `${AuthUser.KEY_CID}=; path=/; max-age=0`;
+    document.cookie = `${AuthUser.KEY_NAME}=; path=/; max-age=0`;
   };
 }
 

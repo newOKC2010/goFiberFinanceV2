@@ -54,7 +54,7 @@ export const Modal = ({
         <div className={`w-full ${wrapperClassName} my-4 ${
           isClosing ? 'animate-slide-down' : 'animate-slide-up'
         }`}>
-          <div className={`bg-white rounded-2xl shadow-2xl p-6 sm:p-8 relative ${contentClassName}`}>
+          <div className={`bg-white rounded-2xl shadow-lg shadow-green-100 border border-green-50 p-6 sm:p-8 relative ${contentClassName}`}>
             {showCloseButton && (
               <button
                 onClick={handleClose}
