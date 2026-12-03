@@ -1,0 +1,13 @@
+﻿export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export const API_ENDPOINTS = {
+  AUTH: {
+    REGISTER:    '/auth/register',
+    REQUEST_OTP: '/auth/request-otp',
+    VERIFY_OTP:  '/auth/verify-otp',
+    STATUS:      '/auth/status',
+  },
+  FINANCE: {
+    VIEW: '/finance/view',
+  },
+};
