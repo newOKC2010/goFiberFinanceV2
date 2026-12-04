@@ -32,6 +32,21 @@ func CreateTables(db *sql.DB) error {
 		expires_at TIMESTAMP NOT NULL,
 		login_last TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 	);
+
+	CREATE TABLE IF NOT EXISTS user_addresses (
+		id SERIAL PRIMARY KEY,
+		users_id INTEGER NOT NULL UNIQUE,
+		house_no VARCHAR(20),
+		moo VARCHAR(10),
+		village VARCHAR(100),
+		road VARCHAR(100),
+		tambon VARCHAR(100),
+		amphoe VARCHAR(100),
+		province VARCHAR(100),
+		zipcode VARCHAR(10),
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+	);
 	`
 
 	_, err := db.Exec(schema)
