@@ -17,6 +17,12 @@ type EmailConfig struct {
 	Password string
 }
 
+type Hospital struct {
+	Name    string
+	Address string
+	TaxID   string
+}
+
 type MOPHAlertConfig struct {
 	URL       string
 	Method    string

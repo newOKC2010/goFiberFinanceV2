@@ -57,6 +57,15 @@ func LoadMOPHAlert() MOPHAlertConfig {
 	}
 }
 
+// LoadHospital - ข้อมูล รพ. (ผู้มีหน้าที่หักภาษี ณ ที่จ่าย)
+func LoadHospital() Hospital {
+	return Hospital{
+		Name:    os.Getenv("HOSPITAL_NAME"),
+		Address: os.Getenv("HOSPITAL_ADDRESS"),
+		TaxID:   os.Getenv("HOSPITAL_TAX_ID"),
+	}
+}
+
 func LoadCORS() CORS {
 	credentials, _ := strconv.ParseBool(os.Getenv("CORS_CREDENTIALS"))
 	return CORS{

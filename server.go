@@ -24,6 +24,8 @@ func main() {
 
 	routes.SetupAuthRoutes(app, conn.DB)
 	routes.SetupFinanceRoutes(app)
+	routes.SetupUsersRoutes(app)
+	routes.SetupTaxRoutes(app)
 
 	log.Printf("Server started on port: %s", port)
 

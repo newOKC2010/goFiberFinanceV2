@@ -54,3 +54,95 @@ month = เลข 1-12 · field อื่นเป็น null ได้
 ```
 
 **Errors:** `400` field ผิด · `401` otp/token ผิดหรือหมดอายุ · `403` ระงับ/ไม่มีสิทธิ์ · `404` ไม่พบบัญชี/ข้อมูลเงินเดือน/งวดที่เลือก · `409` email/cid ซ้ำ → `{ "success": false, "message": "..." }`
+
+---
+
+## GET /users/self — ดูข้อมูลตัวเอง (ต้อง login)
+
+```
+Header: Authorization: Bearer <token>
+→ {
+    "success": true,
+    "data": {
+      "email": "a@b.com", "pname": "นาย", "fname": "สมชาย", "lname": "ใจดี",
+      "address": {
+        "house_no": "45/1", "moo": "4", "village": "บ้านสวน", "road": "",
+        "tambon": "เมือง", "amphoe": "เมือง", "province": "ราชบุรี", "zipcode": "70000"
+      }
+    }
+  }
+// address: null ถ้ายังไม่มีที่อยู่
+```
+
+## POST /users/self — เพิ่มที่อยู่ (ต้อง login, มีแล้ว → 409)
+
+```json
+{
+  "house_no": "45/1", "moo": "4",
+  "village": "บ้านสวน",   // optional
+  "road": "สุขุมวิท",     // optional
+  "tambon": "เมือง", "amphoe": "เมือง", "province": "ราชบุรี", "zipcode": "70000"
+}
+→ { "success": true, "message": "บันทึกที่อยู่สำเร็จ" }
+// มีที่อยู่แล้ว → 409
+```
+
+**Validation:** `house_no` ตัวเลข+`/`หรือ`-` · `moo` 1-3 หลัก · `tambon/amphoe/province` ไทยเท่านั้น · `zipcode` 5 หลัก
+
+## PUT /users/self — แก้ไขที่อยู่/email (ต้อง login)
+
+```json
+// ส่งเฉพาะ field ที่ต้องการแก้ — field ไหนไม่ส่ง = คงค่าเดิม
+{ "email": "new@example.com", "province": "กรุงเทพมหานคร" }
+→ { "success": true, "message": "อัปเดตข้อมูลสำเร็จ" }
+// email ซ้ำกับคนอื่น → 409
+```
+
+## GET /tax/certificate — ข้อมูลหนังสือรับรองการหักภาษี ณ ที่จ่าย (ต้อง login)
+
+```
+GET /tax/certificate?year=2568
+Header: Authorization: Bearer <token>
+→ {
+    "success": true,
+    "message": "ดึงข้อมูลสำเร็จ",
+    "data": {
+      "doc_no": 168490,               // เลขที่ + ลำดับที่ = users.id
+      "year": "2568",
+      "month_from": "มกราคม",
+      "month_to": "ธันวาคม",
+      "period": "ข้อมูลตั้งแต่เดือน มกราคม ถึง ธันวาคม",
+      "is_full_year": true,           // false = ข้อมูลยังไม่ถึง ธ.ค.
+
+      "payer": {                      // ผู้มีหน้าที่หักภาษี ณ ที่จ่าย (รพ. — จาก env)
+        "name":    "โรงพยาบาล บางเลน",
+        "address": "80 หมู่ 6 ต.บางเลน อ.บางเลน จ.นครปฐม 73130",
+        "tax_id":  "0994000697996"
+      },
+
+      "payee": {                      // ผู้ถูกหักภาษี ณ ที่จ่าย (user ที่ login)
+        "cid":   "1659900000000",
+        "pname": "นางสาว",
+        "fname": "ณิชาพัฒน์",
+        "lname": "ป้านทอง",
+        "address": {
+          "house_no": "45", "moo": "4",
+          "village": "", "road": "",
+          "tambon": "เจ็ดเสมียน", "amphoe": "โพธาราม",
+          "province": "ราชบุรี", "zipcode": "70120"
+        }
+      },
+
+      "total_received":      "615,720",   // รวม "รวมรับทั้งหมด" ทุกเดือนของปี
+      "total_received_read": "หกแสนหนึ่งหมื่นห้าพันเจ็ดร้อยยี่สิบบาทถ้วน",
+      "social_security":     "18,471.60"  // รวมประกันสังคมทุกเดือนของปี
+    }
+  }
+// ยังไม่มีที่อยู่/ไม่ครบ → 400 "ต้องระบุที่อยู่ให้ครบถ้วนก่อน"
+// ไม่มีข้อมูลปีที่เลือก → 404 "ยังไม่มีข้อมูลในปีที่เลือก"
+// ปีไม่ใช่ตัวเลข 4 หลัก → 400
+```
+
+`payer` อ่านจาก env: `HOSPITAL_NAME`, `HOSPITAL_ADDRESS`, `HOSPITAL_TAX_ID`
+
+**Rate limit:** เกิน → `429` · register 5/10นาที · request-otp 5/5นาที (IP) + 3/5นาที (CID) · verify-otp 10/5นาที · route ที่ login แล้ว 30/นาที (POST /users/self 5, PUT 10)
