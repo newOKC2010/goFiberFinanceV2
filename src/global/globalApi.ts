@@ -10,4 +10,10 @@ export const API_ENDPOINTS = {
   FINANCE: {
     VIEW: '/finance/view',
   },
+  TAX: {
+    CERTIFICATE: '/tax/certificate',
+  },
+  USERS: {
+    SELF: '/users/self',
+  },
 };

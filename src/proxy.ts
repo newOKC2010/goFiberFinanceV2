@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // routes ที่ต้อง login ก่อนเข้า
-const PROTECTED = ['/financeView'];
+const PROTECTED = ['/financeView', '/taxView', '/profile'];
 const HOME = '/financeView';
 
 export function proxy(request: NextRequest) {
@@ -36,5 +36,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/financeView/:path*', '/auth'],
+  matcher: ['/financeView/:path*', '/taxView/:path*', '/profile/:path*', '/auth'],
 };

@@ -17,6 +17,14 @@ const USER_MENUS = [
     icon: 'payments',
     children: [
       { name: 'สลิปเงินเดือน', path: '/financeView', icon: 'receipt_long' },
+      { name: 'หนังสือรับรองภาษี', path: '/taxView', icon: 'request_quote' },
+    ],
+  },
+  {
+    name: 'ข้อมูลส่วนตัว',
+    icon: 'manage_accounts',
+    children: [
+      { name: 'ที่อยู่และอีเมล', path: '/profile', icon: 'home_pin' },
     ],
   },
 ];
