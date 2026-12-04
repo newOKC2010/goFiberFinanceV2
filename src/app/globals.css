@@ -37,8 +37,13 @@
     top: 0;
     left: 0;
     width: 100%;
+    font-family: 'Sarabun', sans-serif !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .print-area * {
+    font-family: 'Sarabun', sans-serif !important;
   }
 }
 

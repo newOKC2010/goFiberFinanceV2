@@ -44,6 +44,12 @@ export default function FinanceViewPage() {
   return (
     <div className="min-h-full p-4 sm:p-6 animate-dm-fade-in">
       {result && <PrintSlip result={result} fullName={fullName} />}
+      {/* warm-up: บังคับโหลด Sarabun ทุก weight ตั้งแต่แรก (ป้องกัน print ครั้งแรกฟอนต์เพี้ยน) */}
+      <span aria-hidden className="sr-only">
+        {[400, 600, 700].map(w => (
+          <span key={w} style={{ fontFamily: 'Sarabun', fontWeight: w }}>ก</span>
+        ))}
+      </span>
 
 
       <div className="max-w-3xl mx-auto">
@@ -180,7 +186,15 @@ export default function FinanceViewPage() {
 
               {/* ปุ่มพิมพ์ */}
               <div className="flex justify-center mt-6">
-                <Button variant="primary" onClick={() => document.fonts.ready.then(() => window.print())} icon="print">
+                <Button variant="primary" onClick={async () => {
+                  await Promise.all([
+                    document.fonts.load('400 16px Sarabun'),
+                    document.fonts.load('600 16px Sarabun'),
+                    document.fonts.load('700 16px Sarabun'),
+                  ]);
+                  await document.fonts.ready;
+                  window.print();
+                }} icon="print">
                   พิมพ์
                 </Button>
               </div>
