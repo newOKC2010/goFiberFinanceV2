@@ -28,6 +28,9 @@ export default function TaxViewPage() {
 
   return (
     <div className="min-h-full p-4 sm:p-6 animate-dm-fade-in">
+      {/* ฟอร์มสำหรับพิมพ์ — ซ่อนบนจอ แสดงเฉพาะตอน print (ดู .print-area ใน globals.css) */}
+      {/* zoom 0.85 = ย่อให้พอดี A4 หน้าเดียว */}
+      {result && <div className="print-area hidden [zoom:0.85]"><TaxForm data={result} /></div>}
       {/* warm-up: บังคับโหลด Sarabun ทุก weight ตั้งแต่แรก (ป้องกัน print ครั้งแรกฟอนต์เพี้ยน) */}
       <span aria-hidden className="sr-only">
         {[400, 600, 700].map(w => (

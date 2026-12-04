@@ -51,7 +51,7 @@ const Party = ({ title, name, cid, address, children }: {
 
 const cell = 'border-r border-black p-2';
 
-// หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ) — ใช้ทั้งแสดงบนจอและพิมพ์ (.print-area)
+// หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ) — ใช้ทั้งแสดงบนจอและพิมพ์
 export default function TaxForm({ data }: { data: TaxCertificate }) {
   const { payer, payee } = data;
   const a = payee.address;
@@ -61,7 +61,7 @@ export default function TaxForm({ data }: { data: TaxCertificate }) {
   ].filter(Boolean).join(' ');
 
   return (
-    <div className="print-area bg-white text-black text-[13px] leading-relaxed min-w-[640px]">
+    <div className="bg-white text-black text-[13px] leading-relaxed min-w-[640px]">
       <p className="text-[11px] font-semibold">ฉบับที่ 1 (สำหรับผู้ถูกหักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี)</p>
       <p className="text-[11px] font-semibold mb-2">ฉบับที่ 2 (สำหรับผู้ถูกหักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน)</p>
 
