@@ -138,6 +138,7 @@ Header: Authorization: Bearer <token>
       "social_security":     "18,471.60"  // รวมประกันสังคมทุกเดือนของปี
     }
   }
+// admin ยังไม่อนุมัติปีนั้น → 403 "หนังสือรับรองปีนี้ยังไม่ได้รับการอนุมัติจากเจ้าหน้าที่"
 // ยังไม่มีที่อยู่/ไม่ครบ → 400 "ต้องระบุที่อยู่ให้ครบถ้วนก่อน"
 // ไม่มีข้อมูลปีที่เลือก → 404 "ยังไม่มีข้อมูลในปีที่เลือก"
 // ปีไม่ใช่ตัวเลข 4 หลัก → 400
@@ -145,4 +146,60 @@ Header: Authorization: Bearer <token>
 
 `payer` อ่านจาก env: `HOSPITAL_NAME`, `HOSPITAL_ADDRESS`, `HOSPITAL_TAX_ID`
 
-**Rate limit:** เกิน → `429` · register 5/10นาที · request-otp 5/5นาที (IP) + 3/5นาที (CID) · verify-otp 10/5นาที · route ที่ login แล้ว 30/นาที (POST /users/self 5, PUT 10)
+## GET /admin/tax — รายการหนังสือรับรองภาษีทั้งปี (เฉพาะ admin)
+
+ทุกคนใน `employee_finance` ที่มีข้อมูลปีที่เลือก ยอดรวมคิดแบบเดียวกับ `/tax/certificate`
+
+```
+GET /admin/tax?year=2568
+Header: Authorization: Bearer <token>
+→ {
+    "success": true,
+    "message": "ดึงข้อมูลสำเร็จ",
+    "data": {
+      "year": "2568",
+      "total": 147,
+      "list": [
+        {
+          "user_id": 168490,              // null = ยังไม่ได้สมัครใช้งาน (ไม่มีชื่อ/ที่อยู่)
+          "cid": "1659900000000",
+          "pname": "นางสาว", "fname": "ณิชาพัฒน์", "lname": "ป้านทอง",
+          "address": {                    // null = ยังไม่มีที่อยู่
+            "house_no": "45", "moo": "4",
+            "village": "", "road": "",
+            "tambon": "เจ็ดเสมียน", "amphoe": "โพธาราม",
+            "province": "ราชบุรี", "zipcode": "70120"
+          },
+          "months": ["มกราคม", "กุมภาพันธ์"],   // เดือนที่มีข้อมูลจริง
+          "total_received":  "615,720",   // รวม "รวมรับทั้งหมด" ทุกเดือนของปี
+          "social_security": "18,471.60", // รวมประกันสังคมทุกเดือนของปี
+          "can_approve": true,            // สมัครและใช้งานอยู่ (ที่อยู่ไม่บังคับ)
+          "approved": true,
+          "approved_at": "2026-12-08 13:20:11"   // null = ยังไม่อนุมัติ
+        }
+      ]
+    }
+  }
+// ไม่ใช่ admin → 403 · ปีไม่ใช่ตัวเลข 4 หลัก → 400
+```
+
+## POST /admin/tax/approve — อนุมัติ (เฉพาะ admin)
+
+```json
+{ "year": "2568", "user_ids": [168490, 168491] }
+→ { "success": true, "message": "อนุมัติสำเร็จ", "data": { "approved": 1, "skipped": [168491] } }
+// skipped = id ที่อนุมัติไม่ได้ (ไม่มีข้อมูลปีนั้น / บัญชีใช้งานไม่ได้) — ไม่มีที่อยู่อนุมัติได้
+// user ที่ไม่มีที่อยู่จะติด error "ต้องระบุที่อยู่ให้ครบถ้วนก่อน" ตอนดู/พิมพ์อยู่แล้ว
+// approved นับรวมคนที่อนุมัติอยู่แล้ว · user_ids 1-500 รายการ
+```
+
+## DELETE /admin/tax/approve — ยกเลิกอนุมัติ (เฉพาะ admin)
+
+```json
+{ "year": "2568", "user_ids": [168490] }
+→ { "success": true, "message": "ยกเลิกการอนุมัติสำเร็จ", "data": { "revoked": 1 } }
+```
+
+สถานะอนุมัติเก็บในตาราง `tax_approvals` (1 แถว = 1 คน 1 ปี)
+
+**Rate limit:** เกิน → `429` · register 5/10นาที · request-otp 5/5นาที (IP) + 3/5นาที (CID) · verify-otp 10/5นาที · route ที่ login แล้ว 30/นาที (POST /users/self 5, PUT 10, POST/DELETE /admin/tax/approve 20)

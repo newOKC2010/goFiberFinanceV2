@@ -31,6 +31,14 @@ func GetCertificate(c *fiber.Ctx) error {
 
 	userID := c.Locals("claims").(*authShared.Claims).ID
 
+	approved, err := service.IsApproved(userID, year)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"success": false, "message": "ระบบขัดข้อง"})
+	}
+	if !approved {
+		return c.Status(403).JSON(fiber.Map{"success": false, "message": "หนังสือรับรองปีนี้ยังไม่ได้รับการอนุมัติจากเจ้าหน้าที่"})
+	}
+
 	payee, err := service.GetPayee(userID)
 	if err == service.ErrNoUser {
 		return c.Status(404).JSON(fiber.Map{"success": false, "message": err.Error()})

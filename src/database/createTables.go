@@ -47,6 +47,15 @@ func CreateTables(db *sql.DB) error {
 		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 	);
+
+	CREATE TABLE IF NOT EXISTS tax_approvals (
+		id SERIAL PRIMARY KEY,
+		users_id INTEGER NOT NULL,
+		year VARCHAR(4) NOT NULL,
+		approved_by INTEGER NOT NULL,
+		approved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE (users_id, year)
+	);
 	`
 
 	_, err := db.Exec(schema)

@@ -59,9 +59,23 @@ func GetYearSummary(cid, year string) (*YearSummary, error) {
 		return nil, err
 	}
 
+	return SumYear(allData[year])
+}
+
+// IsApproved - admin อนุมัติหนังสือรับรองของ user ในปีนั้นแล้วหรือยัง
+func IsApproved(userID int64, year string) (bool, error) {
+	var ok bool
+	err := conn.DB.QueryRow(
+		`SELECT EXISTS(SELECT 1 FROM tax_approvals WHERE users_id=$1 AND year=$2)`, userID, year,
+	).Scan(&ok)
+	return ok, err
+}
+
+// SumYear - รวมยอดจากข้อมูล 1 ปี (key = ชื่อเดือนภาษาไทย)
+func SumYear(yearData map[string]map[string]interface{}) (*YearSummary, error) {
 	var s YearSummary
 	for m := 1; m <= 12; m++ {
-		d, ok := allData[year][financeUtils.GetMonthNameThai(m)]
+		d, ok := yearData[financeUtils.GetMonthNameThai(m)]
 		if !ok {
 			continue
 		}
