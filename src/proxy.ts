@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // routes ที่ต้อง login ก่อนเข้า
-const PROTECTED = ['/financeView', '/taxView', '/profile'];
+const PROTECTED = ['/financeView', '/taxView', '/profile', '/adminTax'];
+const ADMIN_ONLY = ['/adminTax'];
 const HOME = '/financeView';
 
 export function proxy(request: NextRequest) {
@@ -16,6 +17,11 @@ export function proxy(request: NextRequest) {
     const url = new URL('/auth', request.url);
     url.searchParams.set('error', 'no_token');
     return NextResponse.redirect(url);
+  }
+
+  // หน้า admin แต่ role ไม่ใช่ admin → redirect หน้าหลัก (สิทธิ์จริงตรวจที่ backend อีกชั้น)
+  if (ADMIN_ONLY.some(p => pathname.startsWith(p)) && request.cookies.get('finance_role')?.value !== 'admin') {
+    return NextResponse.redirect(new URL(HOME, request.url));
   }
 
   // มี token อยู่หน้า /auth → redirect หน้าหลัก
@@ -36,5 +42,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/financeView/:path*', '/taxView/:path*', '/profile/:path*', '/auth'],
+  matcher: ['/financeView/:path*', '/taxView/:path*', '/profile/:path*', '/adminTax/:path*', '/auth'],
 };

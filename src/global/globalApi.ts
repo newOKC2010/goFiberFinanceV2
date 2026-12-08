@@ -16,4 +16,8 @@ export const API_ENDPOINTS = {
   USERS: {
     SELF: '/users/self',
   },
+  ADMIN: {
+    TAX:         '/admin/tax',
+    TAX_APPROVE: '/admin/tax/approve',
+  },
 };

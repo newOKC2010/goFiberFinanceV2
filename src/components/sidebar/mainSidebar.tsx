@@ -31,6 +31,13 @@ const USER_MENUS = [
 
 const ADMIN_MENUS = [
   ...USER_MENUS,
+  {
+    name: 'ผู้ดูแลระบบ',
+    icon: 'admin_panel_settings',
+    children: [
+      { name: 'อนุมัติหนังสือรับรองภาษี', path: '/adminTax', icon: 'fact_check' },
+    ],
+  },
 ];
 
 function getMenus(role?: string) {
