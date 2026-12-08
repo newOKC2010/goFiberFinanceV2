@@ -30,7 +30,8 @@ func ListByYear(year string) ([]utils.TaxRow, error) {
 		LEFT JOIN user_addresses a ON a.users_id=u.id
 		LEFT JOIN tax_approvals t ON t.users_id=u.id AND t.year=$1
 		WHERE jsonb_exists(f.finance_data, $1)
-		ORDER BY u.id IS NULL, u.fname, u.lname, f.cid`, year)
+		  AND f.cid NOT IN (SELECT cid FROM users WHERE role='admin')
+		ORDER BY u.id IS NULL, u.id, f.cid`, year)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +89,7 @@ func Approve(year string, userIDs []int64, adminID int64) ([]int64, error) {
 		SELECT u.id, $1::text, $2
 		FROM users u
 		JOIN employee_finance f ON f.cid=u.cid
-		WHERE u.id = ANY($3) AND `+activeUser+`
+		WHERE u.id = ANY($3) AND u.role<>'admin' AND `+activeUser+`
 		  AND jsonb_exists(f.finance_data, $1::text)
 		ON CONFLICT (users_id, year) DO NOTHING`,
 		year, adminID, pq.Array(userIDs)); err != nil {
