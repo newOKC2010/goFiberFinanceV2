@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 interface MenuItem {
   name: string;
@@ -14,19 +14,26 @@ interface SidebarMenuProps {
   onMenuClick: (path: string) => void;
 }
 
+// เมนูที่เปิดอยู่ เก็บเป็น store กลาง ใช้ร่วมกันทุกหน้า
+// (cacheComponents เก็บ sidebar ของแต่ละหน้าไว้พร้อม state เดิม ถ้าใช้ useState แต่ละหน้าจะจำแยกกัน)
+let openStore: string[] | null = null;
+const listeners = new Set<() => void>();
+const getOpen   = () => openStore;
+const setOpen   = (next: string[]) => { openStore = next; listeners.forEach(l => l()); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
 export default function SidebarMenu({ menus, currentPath, onMenuClick }: SidebarMenuProps) {
-  const [openMenus, setOpenMenus] = useState<string[]>(
-    () => menus.filter(m => m.children?.some(c => c.path === currentPath)).map(m => m.name)
-  );
+  const activeMenus = menus.filter(m => m.children?.some(c => c.path === currentPath)).map(m => m.name);
+  const openMenus   = useSyncExternalStore(subscribe, getOpen, () => null) ?? activeMenus;
 
   // auto-open menu ที่มี child active ตอน path/menus เปลี่ยน (menus โหลดทีหลังตอน refresh)
   useEffect(() => {
-    const active = menus.find(m => m.children?.some(c => c.path === currentPath))?.name;
-    if (active) setOpenMenus(prev => prev.includes(active) ? prev : [...prev, active]);
+    const active = menus.filter(m => m.children?.some(c => c.path === currentPath)).map(m => m.name);
+    setOpen([...new Set([...(openStore ?? []), ...active])]);
   }, [currentPath, menus]);
 
   const toggleMenu = (name: string) =>
-    setOpenMenus(prev => prev.includes(name) ? prev.filter(m => m !== name) : [...prev, name]);
+    setOpen(openMenus.includes(name) ? openMenus.filter(m => m !== name) : [...openMenus, name]);
 
   const isActive      = (path?: string)   => path === currentPath;
   const isChildActive = (children?: MenuItem[]) => children?.some(c => c.path === currentPath);
