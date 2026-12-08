@@ -6,7 +6,6 @@ const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', '�
 
 interface TaxTableProps {
   rows:        TaxRow[];           // แถวของหน้าปัจจุบัน
-  startIndex:  number;             // ลำดับของแถวแรก
   selected:    Set<number>;
   allChecked:  boolean;            // เลือกครบทุกคนที่เลือกได้ (ตามตัวกรอง)
   busy:        boolean;
@@ -54,7 +53,7 @@ const Badge = ({ row }: { row: TaxRow }) => {
   );
 };
 
-export default function TaxTable({ rows, startIndex, selected, allChecked, busy, onToggle, onToggleAll, onSetOne }: TaxTableProps) {
+export default function TaxTable({ rows, selected, allChecked, busy, onToggle, onToggleAll, onSetOne }: TaxTableProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpand = (cid: string) => setExpanded(prev => {
     const next = new Set(prev);
@@ -69,7 +68,7 @@ export default function TaxTable({ rows, startIndex, selected, allChecked, busy,
         {rows.length === 0 && (
           <p className="py-10 text-center text-sm font-bold text-gray-400">ไม่พบรายการ</p>
         )}
-        {rows.map((r, i) => {
+        {rows.map((r) => {
           const id = r.user_id;
           const address = addressText(r.address);
           const isOpen = expanded.has(r.cid);
@@ -82,7 +81,7 @@ export default function TaxTable({ rows, startIndex, selected, allChecked, busy,
                       checked={selected.has(id)} onChange={() => onToggle(id)} />
                   )}
                   <p className="font-bold text-gray-800 break-words">
-                    <span className="text-xs text-gray-400 mr-1">{startIndex + i}.</span>
+                    <span className="text-xs text-gray-400 mr-1">{id ?? '-'}</span>
                     {fullName(r) || <span className="text-gray-400">-</span>}
                   </p>
                 </div>
@@ -139,7 +138,7 @@ export default function TaxTable({ rows, startIndex, selected, allChecked, busy,
           {rows.length === 0 && (
             <tr><td colSpan={10} className="py-10 text-center text-sm font-bold text-gray-400">ไม่พบรายการ</td></tr>
           )}
-          {rows.map((r, i) => {
+          {rows.map((r) => {
             const id = r.user_id;
             const address = addressText(r.address);
             const isOpen = expanded.has(r.cid);
@@ -152,7 +151,7 @@ export default function TaxTable({ rows, startIndex, selected, allChecked, busy,
                       checked={selected.has(id)} onChange={() => onToggle(id)} />
                   )}
                 </td>
-                <td className={`${TD} text-center`}>{startIndex + i}</td>
+                <td className={`${TD} text-center`}>{id ?? '-'}</td>
                 <td className={`${TD} whitespace-nowrap`}>{r.cid}</td>
                 <td className={`${TD} whitespace-nowrap`}>
                   {fullName(r) || <span className="text-gray-400">-</span>}

@@ -175,7 +175,6 @@ export default function AdminTaxPage() {
 
               <TaxTable
                 rows={pageRows}
-                startIndex={(current - 1) * PAGE_SIZE + 1}
                 selected={selected}
                 allChecked={allChecked}
                 busy={busy}
