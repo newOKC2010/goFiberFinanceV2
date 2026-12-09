@@ -1,6 +1,7 @@
 import { API_BASE_URL, API_ENDPOINTS } from '@/global/globalApi';
 import { apiFetch } from '@/global/globalAuth';
 import { TaxList } from '@/app/adminTax/utils/types';
+import { FinanceResult } from '@/app/financeView/utils/types';
 
 const request = async (url: string, options?: RequestInit) => {
   const res = await apiFetch(url, options);
@@ -12,6 +13,9 @@ const request = async (url: string, options?: RequestInit) => {
 
 export const getTaxList = (year: string): Promise<TaxList> =>
   request(`${API_BASE_URL}${API_ENDPOINTS.ADMIN.TAX}?year=${year}`);
+
+export const getMonthDetail = (year: string, cid: string, month: number): Promise<FinanceResult> =>
+  request(`${API_BASE_URL}${API_ENDPOINTS.ADMIN.TAX_MONTH}?year=${year}&cid=${cid}&month=${month}`);
 
 const sendApprove = (method: 'POST' | 'DELETE', year: string, userIds: number[]) =>
   request(`${API_BASE_URL}${API_ENDPOINTS.ADMIN.TAX_APPROVE}`, {

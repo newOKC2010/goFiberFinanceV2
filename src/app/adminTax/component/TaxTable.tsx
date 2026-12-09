@@ -12,18 +12,22 @@ interface TaxTableProps {
   onToggle:    (id: number) => void;
   onToggleAll: () => void;
   onSetOne:    (id: number, approve: boolean) => void;
+  onMonth:     (row: TaxRow, month: number) => void;
 }
 
 const TH = 'px-3 py-3 text-xs font-bold text-green-900 whitespace-nowrap';
 const TD = 'px-3 py-2 text-sm font-bold text-gray-700';
 
-// ชิป 12 เดือน — เขียว=มีข้อมูล, แดงจาง=ไม่มี
-const MonthChips = ({ months }: { months: string[] }) => (
+// ชิป 12 เดือน — เขียว=มีข้อมูล (กดดูรายละเอียดเดือนนั้นได้), แดงจาง=ไม่มี
+const MonthChips = ({ months, onPick }: { months: string[]; onPick: (month: number) => void }) => (
   <div className="flex flex-wrap gap-1.5">
-    {THAI_MONTHS.map(m => (
-      <span key={m} className={`px-2 py-1 rounded-lg text-xs font-bold ${
-        months.includes(m) ? 'bg-green-500 text-white' : 'bg-red-50 text-red-400 border border-red-200'
-      }`}>{m}</span>
+    {THAI_MONTHS.map((m, i) => months.includes(m) ? (
+      <button key={m} onClick={() => onPick(i + 1)}
+        className="px-2 py-1 rounded-lg text-xs font-bold bg-green-500 text-white cursor-pointer hover:bg-green-600 transition-colors">
+        {m}
+      </button>
+    ) : (
+      <span key={m} className="px-2 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-400 border border-red-200">{m}</span>
     ))}
   </div>
 );
@@ -53,7 +57,7 @@ const Badge = ({ row }: { row: TaxRow }) => {
   );
 };
 
-export default function TaxTable({ rows, selected, allChecked, busy, onToggle, onToggleAll, onSetOne }: TaxTableProps) {
+export default function TaxTable({ rows, selected, allChecked, busy, onToggle, onToggleAll, onSetOne, onMonth }: TaxTableProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggleExpand = (cid: string) => setExpanded(prev => {
     const next = new Set(prev);
@@ -108,7 +112,7 @@ export default function TaxTable({ rows, selected, allChecked, busy, onToggle, o
                   </button>
                 )}
               </div>
-              {isOpen && <MonthChips months={r.months} />}
+              {isOpen && <MonthChips months={r.months} onPick={(m) => onMonth(r, m)} />}
             </div>
           );
         })}
@@ -180,7 +184,7 @@ export default function TaxTable({ rows, selected, allChecked, busy, onToggle, o
               </tr>
               {isOpen && (
                 <tr className="border-t border-green-50 bg-green-50/60">
-                  <td colSpan={10} className="px-4 py-3"><MonthChips months={r.months} /></td>
+                  <td colSpan={10} className="px-4 py-3"><MonthChips months={r.months} onPick={(m) => onMonth(r, m)} /></td>
                 </tr>
               )}
               </Fragment>

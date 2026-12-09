@@ -7,7 +7,7 @@ import { DropdownOption } from '@/components/dropdown/handler/TYPE';
 import { Button } from '@/components/buttonClick/mainButton';
 import { handleSearchFinance } from '@/app/financeView/handler/handlerFinance';
 import { FinanceResult } from '@/app/financeView/utils/types';
-import { INCOME, DEDUCT, ORG_NAME, fmt } from '@/app/financeView/utils/fields';
+import { INCOME, DEDUCT, ORG_NAME, fmt, maskBank } from '@/app/financeView/utils/fields';
 import PrintSlip from '@/app/financeView/component/PrintSlip';
 
 // ปี พ.ศ. 2566-2580
@@ -20,12 +20,6 @@ const MONTHS: DropdownOption[] = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
 ].map((m, i) => ({ value: String(i + 1), label: m }));
-
-const maskBank = (v: string | null) => {
-  if (!v) return '-';
-  const s = String(v);
-  return s.length > 4 ? `${'x'.repeat(s.length - 4)}${s.slice(-4)}` : s;
-};
 
 export default function FinanceViewPage() {
   const [year, setYear]       = useState('');

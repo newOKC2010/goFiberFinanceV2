@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   },
   ADMIN: {
     TAX:         '/admin/tax',
+    TAX_MONTH:   '/admin/tax/month',
     TAX_APPROVE: '/admin/tax/approve',
   },
 };

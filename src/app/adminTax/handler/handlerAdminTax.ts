@@ -1,6 +1,7 @@
-import { getTaxList, approveTax, revokeTax } from '@/app/adminTax/service/serviceAdminTax';
+import { getTaxList, getMonthDetail, approveTax, revokeTax } from '@/app/adminTax/service/serviceAdminTax';
 import { showAlert, showConfirm, showToast } from '@/global/globalSwal';
 import { TaxList } from '@/app/adminTax/utils/types';
+import { FinanceResult } from '@/app/financeView/utils/types';
 
 export const MAX_PER_REQUEST = 500; // ตรงกับ limit ฝั่ง backend
 
@@ -20,6 +21,16 @@ export const handleLoadList = async (year: string, silent = false): Promise<TaxL
     return data;
   } catch (error) {
     alertError('ไม่สามารถดึงข้อมูลได้', error);
+    return null;
+  }
+};
+
+// รายละเอียดเงินเดือน 1 เดือนของคนๆ นั้น (สำหรับ modal)
+export const handleMonthDetail = async (year: string, cid: string, month: number): Promise<FinanceResult | null> => {
+  try {
+    return await getMonthDetail(year, cid, month);
+  } catch (error) {
+    alertError('ไม่สามารถดึงข้อมูลเดือนได้', error);
     return null;
   }
 };

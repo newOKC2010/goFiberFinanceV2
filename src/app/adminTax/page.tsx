@@ -6,8 +6,10 @@ import { DropdownOption } from '@/components/dropdown/handler/TYPE';
 import { Button } from '@/components/buttonClick/mainButton';
 import Pagination from '@/components/pagination/mainPagination';
 import TaxTable from '@/app/adminTax/component/TaxTable';
-import { handleLoadList, handleSetApproval } from '@/app/adminTax/handler/handlerAdminTax';
+import MonthModal from '@/app/adminTax/component/MonthModal';
+import { handleLoadList, handleSetApproval, handleMonthDetail } from '@/app/adminTax/handler/handlerAdminTax';
 import { TaxList, TaxRow, StatusFilter, fullName } from '@/app/adminTax/utils/types';
+import { FinanceResult } from '@/app/financeView/utils/types';
 
 const PAGE_SIZE = 20;
 
@@ -33,6 +35,9 @@ export default function AdminTaxPage() {
   const [status, setStatus]     = useState<StatusFilter>('all');
   const [page, setPage]         = useState(1);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [detailOpen, setDetailOpen]       = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detail, setDetail] = useState<{ name: string; result: FinanceResult } | null>(null);
 
   const list = useMemo(() => data?.list ?? [], [data]);
 
@@ -75,6 +80,15 @@ export default function AdminTaxPage() {
     setBusy(true);
     if (await handleSetApproval(data.year, ids, approve)) await load(data.year, true);
     setBusy(false);
+  };
+
+  const openMonth = async (row: TaxRow, month: number) => {
+    if (!data) return;
+    setDetailOpen(true); setDetailLoading(true); setDetail(null);
+    const result = await handleMonthDetail(data.year, row.cid, month);
+    if (result) setDetail({ name: fullName(row) || row.cid, result });
+    else setDetailOpen(false);
+    setDetailLoading(false);
   };
 
   const toggle = (id: number) => setSelected(prev => {
@@ -181,7 +195,12 @@ export default function AdminTaxPage() {
                 onToggle={toggle}
                 onToggleAll={toggleAll}
                 onSetOne={(id, approve) => setApproval([id], approve)}
+                onMonth={openMonth}
               />
+
+              <MonthModal open={detailOpen} loading={detailLoading}
+                name={detail?.name ?? ''} result={detail?.result ?? null}
+                onClose={() => setDetailOpen(false)} />
 
               <Pagination
                 paginationData={{ count: PAGE_SIZE, total_count: filtered.length, total_pages: totalPages, current_page: current }}

@@ -20,3 +20,9 @@ export const DEDUCT: FinanceField[] = [
 export const ORG_NAME = 'โรงพยาบาลบางเลน อำเภอบางเลน จังหวัดนครปฐม';
 
 export const fmt = (v: string | null) => v ?? '-';
+
+export const maskBank = (v: string | null) => {
+  if (!v) return '-';
+  const s = String(v);
+  return s.length > 4 ? `${'x'.repeat(s.length - 4)}${s.slice(-4)}` : s;
+};
