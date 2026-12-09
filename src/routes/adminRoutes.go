@@ -19,6 +19,12 @@ func SetupAdminRoutes(app fiber.Router) {
 		adminTax.GetList,
 	)
 
+	// 60 req / 1 min per user — กดดูรายละเอียดเดือนได้บ่อย
+	admin.Get("/tax/month",
+		rl.RateLimitByUser(60, time.Minute),
+		adminTax.GetMonth,
+	)
+
 	// 20 req / 1 min per user — อนุมัติ/ยกเลิกได้ครั้งละหลายคน
 	admin.Post("/tax/approve",
 		rl.RateLimitByUser(20, time.Minute),

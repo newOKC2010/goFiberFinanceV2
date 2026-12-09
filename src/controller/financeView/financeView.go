@@ -33,24 +33,7 @@ func GetFinanceView(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"success": false, "message": "ระบบขัดข้อง"})
 	}
 
-	d := row.RawData
-	data := utils.FinanceData{
-		Loan:            utils.FormatMoneyPointer(d["เงินกู้"]),
-		ElectricBill:    utils.FormatMoneyPointer(d["ค่าไฟฟ้า"]),
-		OtherIncome:     utils.FormatMoneyPointer(d["เงินอื่นๆ"]),
-		Salary:          utils.FormatMoneyPointer(d["เงินเดือน"]),
-		NetReceived:     utils.FormatMoneyPointer(d["รวมรับสุทธิ"]),
-		NetReceivedRead: utils.ConvertNumberToThaiPointer(d["รวมรับสุทธิ"]),
-		OtherAllowance:  utils.FormatMoneyPointer(d["เงินกยศอื่นๆ"]),
-		TotalReceived:   utils.FormatMoneyPointer(d["รวมรับทั้งหมด"]),
-		TotalDeduction:  utils.FormatMoneyPointer(d["รวมหักทั้งหมด"]),
-		Backpay:         utils.FormatMoneyPointer(d["เงินเดือนตกเบิก"]),
-		LifeInsurance:   utils.FormatMoneyPointer(d["ค่าฌาปนกิจประกันชีวิต"]),
-		SocialSecurity:  utils.FormatMoneyPointer(d["เงินสมทบประกันสังคมส่วนของลูกจ้าง"]),
-		BankAccount:     utils.FormatBankAccountPointer(d["บัญชีธนาคาร"]),
-		DateTransfer:    utils.ParseDateTransferPointer(d["วันที่โอนเงิน"]),
-		WorkingDays:     utils.FormatWorkingDaysPointer(d["จำนวนวันที่ทำงาน"]),
-	}
+	data := utils.BuildFinanceData(row.RawData)
 
 	return c.JSON(fiber.Map{
 		"success": true,

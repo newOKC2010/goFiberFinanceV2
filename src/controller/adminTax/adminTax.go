@@ -7,6 +7,8 @@ import (
 	service "finance/src/controller/adminTax/service"
 	utils "finance/src/controller/adminTax/utils"
 	authShared "finance/src/controller/auth/shared"
+	financeViewService "finance/src/controller/financeView/service"
+	financeViewUtils "finance/src/controller/financeView/utils"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -15,6 +17,7 @@ const maxUserIDs = 500
 
 var (
 	reYear     = regexp.MustCompile(`^[0-9]{4}$`)
+	reCID      = regexp.MustCompile(`^[0-9]{1,20}$`)
 	errHandled = errors.New("handled") // response ส่งไปแล้ว caller ไม่ต้องทำอะไรเพิ่ม
 )
 
@@ -56,6 +59,36 @@ func GetList(c *fiber.Ctx) error {
 		"success": true,
 		"message": "ดึงข้อมูลสำเร็จ",
 		"data":    fiber.Map{"year": year, "total": len(list), "list": list},
+	})
+}
+
+// GetMonth - GET /admin/tax/month?year=2568&cid=...&month=12 — รายละเอียดเงินเดือน 1 เดือนของคนๆ นั้น
+func GetMonth(c *fiber.Ctx) error {
+	year, cid := c.Query("year"), c.Query("cid")
+	if !reYear.MatchString(year) || !reCID.MatchString(cid) {
+		return c.Status(400).JSON(fiber.Map{"success": false, "message": "กรุณาระบุปี และเลขประจำตัวประชาชน"})
+	}
+	thaiMonth, err := financeViewService.ValidateMonth(year, c.Query("month"))
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{"success": false, "message": err.Error()})
+	}
+
+	row, err := service.MonthDetail(cid, year, thaiMonth)
+	if err == financeViewService.ErrNoCIDRow || err == financeViewService.ErrNoPeriod {
+		return c.Status(404).JSON(fiber.Map{"success": false, "message": err.Error()})
+	}
+	if err != nil {
+		return serverError(c)
+	}
+	return c.JSON(fiber.Map{
+		"success": true,
+		"message": "ดึงข้อมูลสำเร็จ",
+		"data": financeViewUtils.FinanceResponse{
+			Year: year, Month: thaiMonth,
+			Data:      financeViewUtils.BuildFinanceData(row.RawData),
+			CreatedAt: row.CreatedAt,
+			UpdatedAt: row.UpdatedAt,
+		},
 	})
 }
 

@@ -2,6 +2,7 @@ package financeViewUtils
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -52,7 +53,7 @@ func FormatMoneyPointer(value interface{}) *string {
 		return nil
 	}
 	if f := GetFloat64(value); f > 0 {
-		s := FormatMoney(f)
+		s := FormatMoney(math.Round(f*100) / 100) // กันเศษ float ยาวจาก import เช่น 671.6100000000006
 		return &s
 	}
 	return nil

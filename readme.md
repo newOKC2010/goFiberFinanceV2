@@ -181,6 +181,21 @@ Header: Authorization: Bearer <token>
     }
   }
 // ไม่ใช่ admin → 403 · ปีไม่ใช่ตัวเลข 4 หลัก → 400
+// เรียงตาม u.id (คนไม่มีบัญชีตามท้าย) · ไม่เอา user role='admin' มาแสดง
+```
+
+## GET /admin/tax/month — รายละเอียดเงินเดือน 1 เดือนของคนๆ นั้น (เฉพาะ admin)
+
+เหมือน `/finance/view` แต่ระบุ `cid` ได้ คืน `FinanceResponse` ชุดเดียวกัน
+
+```
+GET /admin/tax/month?year=2568&cid=1659900000000&month=12   // month = เลข 1-12
+Header: Authorization: Bearer <token>
+→ { "success": true, "message": "ดึงข้อมูลสำเร็จ",
+    "data": { "year": "2568", "month": "ธันวาคม",
+      "data": { "salary": "35,000", "total_received": "36,000", "net_received": "...", ... },
+      "created_at": "...", "updated_at": "..." } }
+// cid เป็น role='admin' → 404 · ไม่มีข้อมูลเดือนนั้น → 404
 ```
 
 ## POST /admin/tax/approve — อนุมัติ (เฉพาะ admin)
@@ -202,4 +217,4 @@ Header: Authorization: Bearer <token>
 
 สถานะอนุมัติเก็บในตาราง `tax_approvals` (1 แถว = 1 คน 1 ปี)
 
-**Rate limit:** เกิน → `429` · register 5/10นาที · request-otp 5/5นาที (IP) + 3/5นาที (CID) · verify-otp 10/5นาที · route ที่ login แล้ว 30/นาที (POST /users/self 5, PUT 10, POST/DELETE /admin/tax/approve 20)
+**Rate limit:** เกิน → `429` · register 5/10นาที · request-otp 5/5นาที (IP) + 3/5นาที (CID) · verify-otp 10/5นาที · route ที่ login แล้ว 30/นาที (POST /users/self 5, PUT 10, GET /admin/tax/month 60, POST/DELETE /admin/tax/approve 20)

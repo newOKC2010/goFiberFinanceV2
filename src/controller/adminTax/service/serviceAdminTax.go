@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	utils "finance/src/controller/adminTax/utils"
+	financeViewService "finance/src/controller/financeView/service"
 	taxService "finance/src/controller/tax/service"
 	selfUtils "finance/src/controller/usersSelf/utils"
 	conn "finance/src/database"
@@ -115,6 +116,19 @@ func Approve(year string, userIDs []int64, adminID int64) ([]int64, error) {
 		skipped = append(skipped, id)
 	}
 	return skipped, rows.Err()
+}
+
+// MonthDetail - ข้อมูลเงินเดือน 1 เดือนของ cid (ไม่ให้ดูของ role admin)
+func MonthDetail(cid, year, thaiMonth string) (*financeViewService.FinanceRow, error) {
+	var isAdmin bool
+	if err := conn.DB.QueryRow(
+		`SELECT EXISTS(SELECT 1 FROM users WHERE cid=$1 AND role='admin')`, cid).Scan(&isAdmin); err != nil {
+		return nil, err
+	}
+	if isAdmin {
+		return nil, financeViewService.ErrNoCIDRow
+	}
+	return financeViewService.GetFinanceByYearMonth(cid, year, thaiMonth)
 }
 
 // Revoke - ยกเลิกอนุมัติ คืนจำนวนที่ยกเลิกได้
