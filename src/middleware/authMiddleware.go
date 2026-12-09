@@ -27,19 +27,7 @@ func AuthGuard(allowedRoles ...string) fiber.Handler {
 			return c.Status(401).JSON(fiber.Map{"success": false, "message": "token ไม่ถูกต้องหรือหมดอายุ"})
 		}
 
-		// 3. ตรวจ role
-		allowed := false
-		for _, r := range allowedRoles {
-			if r == claims.Role {
-				allowed = true
-				break
-			}
-		}
-		if !allowed {
-			return c.Status(403).JSON(fiber.Map{"success": false, "message": "ไม่มีสิทธิ์เข้าถึง"})
-		}
-
-		// 4. ตรวจ token ใน DB (token ต้องตรงและยังไม่หมดอายุ)
+		// 3. ตรวจ token ใน DB (token ต้องตรงและยังไม่หมดอายุ)
 		var exists bool
 		if err := conn.DB.QueryRow(
 			`SELECT EXISTS(SELECT 1 FROM tokens
@@ -49,14 +37,31 @@ func AuthGuard(allowedRoles ...string) fiber.Handler {
 			return c.Status(401).JSON(fiber.Map{"success": false, "message": "token หมดอายุหรือถูกยกเลิก"})
 		}
 
-		// 5. ตรวจ is_active
+		// 4. ตรวจ is_active + role จาก DB — role ที่เปลี่ยนใน DB มีผลทันที ไม่ต้อง login ใหม่
 		var active bool
+		var role string
 		if err := conn.DB.QueryRow(
-			`SELECT is_active FROM users WHERE id=$1`, claims.ID,
-		).Scan(&active); err != nil || !active {
+			`SELECT is_active, COALESCE(role,'') FROM users WHERE id=$1`, claims.ID,
+		).Scan(&active, &role); err != nil {
+			return c.Status(500).JSON(fiber.Map{"success": false, "message": "ระบบขัดข้อง"})
+		}
+		if !active {
 			return c.Status(403).JSON(fiber.Map{"success": false, "message": "บัญชีถูกระงับ"})
 		}
 
+		// 5. ตรวจ role ที่อนุญาต
+		allowed := false
+		for _, r := range allowedRoles {
+			if r == role {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			return c.Status(403).JSON(fiber.Map{"success": false, "message": "ไม่มีสิทธิ์เข้าถึง"})
+		}
+
+		claims.Role = role // อัปเดตให้ handler ข้างในเห็น role ล่าสุด
 		c.Locals("claims", claims)
 		return c.Next()
 	}
