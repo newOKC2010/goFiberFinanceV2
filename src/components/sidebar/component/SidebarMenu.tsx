@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface MenuItem {
   name: string;
@@ -23,8 +24,16 @@ const setOpen   = (next: string[]) => { openStore = next; listeners.forEach(l =>
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 export default function SidebarMenu({ menus, currentPath, onMenuClick }: SidebarMenuProps) {
+  const router      = useRouter();
   const activeMenus = menus.filter(m => m.children?.some(c => c.path === currentPath)).map(m => m.name);
   const openMenus   = useSyncExternalStore(subscribe, getOpen, () => null) ?? activeMenus;
+
+  // prefetch ทุกเมนูล่วงหน้า — router.push ไม่ prefetch ทำให้กดครั้งแรกต้องรอโหลด (รู้สึกชัดตอน deploy)
+  useEffect(() => {
+    menus.flatMap(m => [m.path, ...(m.children ?? []).map(c => c.path)])
+      .filter((p): p is string => !!p)
+      .forEach(p => router.prefetch(p));
+  }, [menus, router]);
 
   // auto-open menu ที่มี child active ตอน path/menus เปลี่ยน (menus โหลดทีหลังตอน refresh)
   useEffect(() => {
